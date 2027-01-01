@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#081d26">
+  <meta name="description" content="A rainy evening at Sahed’s desk in Sylhet. Meet Lily, try a network support shift, solve a chess puzzle or play a game.">
+  <title>SahedOS · After Hours</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./bits.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+  <script src="./games.js" defer></script>
+</head>
+<body>
+<header class="strip">
+  <h1><button id="brand" aria-label="About Sahed" title="About Sahed"><img src="./favicon.svg" width="42" height="35" alt=""><span>Sahed<b>OS</b></span></button></h1>
+  <span id="edition">After Hours</span>
+  <div id="clock" aria-label="Sylhet local time"><span id="weatherIcon"></span><span class="place">Sylhet</span><time>··:··</time></div>
+  <div class="tools">
+    <button id="sound" class="subtle" title="Turn on sound (M)" aria-label="Turn on sound" aria-pressed="false"></button>
+    <button id="hints" class="subtle" title="Show hints (H)" aria-pressed="false" aria-label="Show hints"></button>
+    <button id="full" class="subtle" title="Full screen (F)" aria-label="Full screen"></button>
+  </div>
+</header>
+<main id="view" aria-label="Explore Sahed’s desk">
+  <div id="scene">
+    <img src="./room.png" width="1672" height="941" fetchpriority="high" draggable="false" alt="Rain falls over Sylhet. Lily, a white and tabby cat, sleeps on Sahed’s desk beside a laptop, monitor, home server and two gamepads.">
+    <img id="daylight" src="./morning.png" width="1672" height="941" fetchpriority="low" alt="" draggable="false">
+    <div id="rain" aria-hidden="true"></div><div id="lampglow"></div>
+    <i class="led"></i><i class="led second"></i>
+    <div id="display" aria-hidden="true"></div>
+    <div id="spots"></div>
+    <div id="sparks" aria-hidden="true"></div>
+    <div id="reaction" aria-hidden="true"></div>
+  </div>
+  <noscript>Enable JavaScript to explore the desk.</noscript>
+</main>
+<nav id="pan" aria-label="Look around the room" hidden>
+  <button data-pos="0">Lily</button>
+  <button data-pos=".52">Desk</button>
+  <button data-pos="1">Arcade</button>
+</nav>
+<footer class="strip">
+  <button id="explore" class="primary" title="Explore the room (E)" aria-haspopup="dialog">Explore</button>
+  <div id="message"><span id="hand"></span><span id="note" role="status"></span></div>
+  <button id="link" aria-label="Home lab status" title="Open the simulated home server"><span id="signal"></span><span id="netlabel">Lab online</span></button>
+</footer>
+<dialog id="panel" aria-labelledby="title">
+  <div id="bar"><span id="winIcon"></span><h2 id="title"></h2><button id="close" aria-label="Close window" title="Close (Esc)" autofocus></button></div>
+  <div id="inside"></div>
+</dialog>
+<audio id="shower" preload="none" loop src="./rain.mp3"></audio>
+<audio id="purr" preload="none" src="./purr.mp3"></audio>
+</body>
+</html>
