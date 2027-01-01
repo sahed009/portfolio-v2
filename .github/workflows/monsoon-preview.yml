@@ -27,12 +27,12 @@ jobs:
         run: |
           npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
           "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium firefox
-      - name: Check public room and local build
+      - name: Check desktop and touch layouts
         run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/browser-check.cjs
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        if: success()
+        if: always()
         with:
           name: SahedOS-screenshots
           path: test-results/*.png
           retention-days: 14
-          if-no-files-found: ignore
+          if-no-files-found: warn

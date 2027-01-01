@@ -1,0 +1,32 @@
+# Original SahedOS studies. White to play. Piece letters use FEN case.
+# Goal | setup | first clue | explanation
+M1|kg8 pf7 pg7 ph7 Kg1 Re1|Look beyond the pawns on the seventh rank.|The rook covers the back rank. The king’s pawns take away every flight square.
+M1|ka8 pa7 pb7 Kb1 Rh5|Use the open h-file.|The rook attacks from the far end of the eighth rank. Both escape squares below the king are occupied.
+M1|kd8 pc7 pd7 pe7 Kb2 Ra3|Find a rank the king cannot leave.|The rook reaches the eighth rank. Three pawns make a wall in front of the king.
+M1|kh8 Kg6 Bc4 Qf1|Your bishop and king already seal the exits.|The queen gives check while the king controls h7 and g7 and the bishop guards g8.
+M1|kg8 pf7 pg7 ph7 Kg1 Qe1 Re2 re8|The piece blocking the e-file is undefended.|Capturing the rook opens a check along the eighth rank with no possible interposition.
+M1|kh8 ph7 Kf6 Qb2|The white king is blocking its own queen.|Opening the b2–h8 diagonal or checking along the back rank keeps the king trapped.
+C1|kg8 qd5 Kg1 Nc3|The knight attacks in an L shape.|The knight jumps to the queen. The distant king cannot recapture.
+C1|ka8 rh6 Kb1 Bc1|Trace the long diagonal from c1.|The bishop cuts across the board to take a loose rook.
+C1|kh8 be6 Kh1 Pd5|A pawn does not capture straight ahead.|The d-pawn takes the bishop diagonally on e6.
+C1|kb8 ng4 Ka2 Rg1|Look up the g-file.|The rook takes the hanging knight and stays outside the king’s reach.
+M2|kb8 pb7 Ka2 Qh6 Rb3|Check from a dark square on the sixth rank.|The queen drives the king off the b-file. Slide the rook to the file the king chose.
+M2|ka2 pa3 Kf6 Qc6 Re5|Check along the second rank.|The queen forces the king into the corner and controls b1. The rook then sweeps the first rank.
+M2|kg8 pg7 ph7 Kg1 Bb8 Bc6 Re4|A bishop check can steer the king toward either corner.|The bishop drives the king off g8. The other bishop and rook cover different escape routes.
+M2|ka8 pb7 Kc5 Rg2 Nf2|Walk your king closer before checking.|The king closes the a-file exit. Black must step to b8 and the rook takes the eighth rank.
+M2|kh8 pg7 ph7 Kf6 Ra7 Qb3|Clear a pawn from the seventh rank.|The rook pins the king to the back rank by controlling g7 and h7. Only the h-pawn can move. The queen finishes along rank eight.
+M2|kb8 pb7 Kb1 Ba5 Bd2 Rd3|Move a bishop to stop the king slipping out on the seventh rank.|The bishop pair closes both exits. The rook delivers mate on d8 whichever way the king goes.
+M2|kg8 pg7 ph7 Kb4 Qb6 Bg3|Give a diagonal check with the queen.|The queen splits the king’s options. The bishop can cover the long diagonal if the king runs left.
+C2|ke8 qa8 Kg1 Nd5|A knight can attack two targets at once.|The fork on c7 checks the king and attacks the queen on a8. The king has to move first.
+C2|kh8 nd4 Kf1 Ba3|Line up the knight and king on a diagonal.|The bishop pins the knight to its king. A king move costs Black the knight.
+C2|ke5 qa5 Kg1 Rh1|The king is shielding the queen on the fifth rank.|The rook skewers the two pieces. Once the king moves, the queen is exposed.
+M3|kg8 rf8 pg7 ph7 Kh1 Qc4 Nf7|Move the knight with double check, then consider offering the queen.|The knight opens a diagonal and checks too. The queen sacrifice forces the rook beside its own king. The knight returns for smothered mate.
+M3|kg8 rf8 ph7 Ke1 Qb7 Nf7 Ng1|Force the king into the corner with the more advanced knight.|The long diagonal from b2 reaches h8. The rook must block it and the queen captures with mate.
+M3|kg8 pf7 pg7 ph7 Kb3 Rh3 Be7 Ne4|Offer a knight check that can pull the g-pawn out of line.|Taking the knight opens the g-file for the rook and leaves the bishop a diagonal finish. Declining the sacrifice also leaves a forced mate.
+M3|kh8 ph7 Kh5 Qe2 Nd8 ra8|A queen check on the back rank can lure the king out.|The knight guards f7. The queen uses that square to force the king back to the corner and finish along the back rank.
+M3|kc8 rc7 Ke4 Bg5 Be5 Rc1|Start by removing the rook that shields the king.|The bishop on e5 protects c7. The other bishop quietly cuts off a7 before the rook closes the net.
+M3|ka5 pa6 Kf8 Qb3 Nd7 rd4|Start with the queen, then bring the knight into the chase.|The queen forces the king down the edge. A knight check covers the queen’s return to b3.
+M3|kg8 rf8 ph7 Kg3 Rf7 Nb3 Be5|Put the rook on the file beside the king.|Moving the rook back exposes the bishop’s diagonal. Black can only interpose the rook on f6.
+M3|kh5 ph6 Ka6 Qg8 Ne6|The knight and queen must coordinate on the dark squares.|Take away the g-file and use the black pawn’s forced advance to arrange the final knight check.
+M3|kh8 pg7 Kb4 Qa4 Rg6 be8|Take the bishop with check. The next move can be quiet.|The queen cuts off the king from f7. The rook protects the queen’s final capture on g7.
+M3|kh1 pg2 Ka6 Qe2 Bh6|Start with a queen check down the h-file.|The bishop check forces the king onto f1. The queen covers rank one while the bishop seals the diagonal.

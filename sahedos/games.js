@@ -13,12 +13,12 @@ function record(keyName,score,lower=false){
 function arcade(){
   show('Fantech · Arcade','<h3>Choose a game</h3><div class="stack">'+
     btn('packets',icon('server')+'Packet Catch')+btn('memoryBtn',icon('paw')+'Desk Pairs')+
-    btn('mateBtn',icon('rook')+'Mate in One')+btn('quizBtn',icon('terminal')+'Subnet Sprint')+
+    btn('mateBtn',icon('rook')+'Chess puzzles')+btn('ticBtn',icon('menu')+'Tic-Tac-Toe')+btn('quizBtn',icon('terminal')+'Subnet Sprint')+
     '</div><small>High scores stay in this browser.</small>','pad');
   action('packets',packetCatch);
   action('memoryBtn',memory);
   action('mateBtn',()=>chess());
-  action('quizBtn',quiz);
+  action('quizBtn',quiz);action('ticBtn',ticTacToe);
 }
 function packetCatch(){
   show('Arcade · Packet Catch','<div class="labelrow"><span id="score">Score 0</span><span id="lives">Lives 3</span><span id="best"></span></div><canvas id="field" width="240" height="132" aria-label="Move the receiver under mint packets. Avoid red crosses."></canvas><div class="actions" id="steer">'+btn('left','Left')+key('go','Start')+btn('right','Right')+'</div><p class="answer" role="status" id="gameNote">Catch mint packets. Dodge the red crosses.</p><div class="actions">'+btn('otherGames','Arcade','plain')+'</div><small>Hold Left or Right, use the arrow keys, or drag across the playfield. Space pauses.</small>','play');
@@ -187,45 +187,224 @@ function quiz(){
   ask();
 }
 
-// Sparse back-rank puzzles. No chess engine or game service is involved.
-function chess(n=0){
-  const puzzles=[
-    {king:'g8',guard:['f7','g7','h7'],white:'g1',start:'e1',end:'e8'},
-    {king:'a8',guard:['a7','b7'],white:'b1',start:'h5',end:'h8'},
-    {king:'d8',guard:['c7','d7','e7'],white:'b2',start:'a3',end:'a8'}
-  ];
-  const puzzle=puzzles[n];
-  show('Chess · Mate in one','<p>White to move. Select the rook, then its destination.</p><div id="board" aria-label="Chessboard"></div><p role="status" id="feedback" class="answer">Puzzle '+(n+1)+' of '+puzzles.length+'</p><div class="actions" style="margin-top:12px"><button class="key" id="newChess" hidden>Next puzzle</button>'+btn('backArcade','Arcade','plain')+'</div>','rook');
-  const board=$('board');
-  const pieces={[puzzle.king]:['♚','Black king'],[puzzle.white]:['♚','White king'],[puzzle.start]:['♜','White rook']};
-  puzzle.guard.forEach(p=>pieces[p]=['♟','Black pawn']);
-  let selected=false,solved=false;
+// The board accepts every winning continuation verified by the offline solver.
+const files='abcdefgh';
+function position(fen){
+  const pieces={};
+  fen.split(' ')[0].split('/').forEach((row,i)=>{
+    let x=0;
+    for(const c of row){
+      if(Number(c))x+=Number(c);
+      else pieces[files[x++]+(8-i)]=c;
+    }
+  });
+  return pieces;
+}
+function movePiece(board,uci){
+  const from=uci.slice(0,2),to=uci.slice(2,4);
+  board[to]=board[from];delete board[from];
+}
+function gridArrows(board,side){
+  board.onkeydown=e=>{
+    const x=Array.from(board.children).indexOf(e.target);
+    const step={ArrowUp:-side,ArrowDown:side,ArrowRight:1,ArrowLeft:-1}[e.key];
+    if(x<0||!step)return;
+    e.preventDefault();
+    const next=board.children[x+step];
+    if(next && (Math.abs(step)>1||Math.floor(x/side)===Math.floor((x+step)/side))){
+      e.target.tabIndex=-1;next.tabIndex=0;next.focus();
+    }
+  };
+}
+function chess(){
+  const levels=['Easy','Intermediate','Advanced'];
+  const names={k:'king',q:'queen',b:'bishop',n:'knight',r:'rook',p:'pawn'};
+  const symbols={k:'♚',q:'♛',b:'♝',n:'♞',r:'♜',p:'♟'};
+  const saved=read('tactics',{});
+  let level=levels[saved.level]?Number(saved.level):0;
+  const completed=new Set(studies.map(s=>s.fen).filter(f=>Array.isArray(saved.done)&&saved.done.includes(f)));
+  let streak=+saved.streak||0,best=+saved.best||0,clean=true;
+  let puzzle,pieces,lines,ply,selected,solved,waiting,timer,hinted,last,moves;
+  show('Chess · Tactics','<div class="labelrow"><label for="level">Level</label><select id="level">'+levels.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('')+'</select>'+btn('random','Random','plain')+'</div>'+
+    '<div id="counts"></div><div id="task"></div><div id="board" aria-label="Chessboard. Use arrow keys and Enter."></div>'+
+    '<div class="answer" role="status" id="feedback"></div><div class="actions compact">'+btn('hint','Hint')+btn('retry','Retry')+key('skip','Skip')+btn('backArcade','Arcade','plain')+'</div>','rook');
+  const board=$('board'),feedback=$('feedback');
+  $('level').value=level;
+  function stats(){
+    $('counts').textContent=completed.size+' / '+studies.length+' solved · Streak '+streak+' · Best '+best;
+    save('tactics',{level,streak,best,done:[...completed],current:puzzle.fen,clean});
+  }
   function draw(){
-    board.replaceChildren();
-    for(let rank=8;rank>=1;rank--) for(let file=0;file<8;file++){
-      const square='abcdefgh'[file]+rank;
-      const [symbol,label]=pieces[square]||['','Empty'];
-      const b=document.createElement('button');
-      b.className='tile '+((file+rank)%2===0?'light':'dark')+(label.startsWith('White')?' white':'')+(solved&&square===puzzle.end?' done':'');
-      b.textContent=symbol;b.setAttribute('aria-label',square+' '+label);b.setAttribute('data-square',square);
-      b.onclick=()=>{
-        if(solved)return;
-        if(square===puzzle.start){
-          selected=!selected;b.classList.toggle('chosen',selected);
-          $('feedback').textContent=selected?'Rook selected. Where can it give check?':'Select your rook.';
-        }else if(selected&&square===puzzle.end){
-          selected=false;solved=true;pieces[puzzle.end]=pieces[puzzle.start];delete pieces[puzzle.start];
-          $('feedback').textContent='R'+puzzle.end+'# · The king’s own pawns block its escape!';
-          $('newChess').hidden=false;
-          if(n===puzzles.length-1)$('newChess').textContent='Play again';
-          draw();
-        }else $('feedback').textContent=selected?'Look along the back rank.':'Start with the white rook on '+puzzle.start+'.';
-      };
-      board.append(b);
+    for(const b of board.children){
+      const sq=b.dataset.square,p=pieces[sq],white=p&&p===p.toUpperCase(),kind=p?.toLowerCase();
+      b.textContent=p?symbols[kind]:'';
+      b.setAttribute('aria-label',sq+' '+(p?(white?'White ':'Black ')+names[kind]:'Empty'));
+      b.setAttribute('aria-pressed',sq===selected);
+      b.className='tile '+((files.indexOf(sq[0])+Number(sq[1]))%2?'dark':'light')+
+        (white?' white':'')+(sq===selected?' chosen':sq===last?' done':'');
     }
   }
-  action('newChess',()=>chess((n+1)%puzzles.length));action('backArcade',arcade);draw();
+  function loadPuzzle(next,pristine=true){
+    clearTimeout(timer);puzzle=next;clean=pristine;
+    pieces=position(next.fen);lines=next.lines;ply=0;moves=[];
+    selected=last=null;solved=waiting=hinted=false;
+    $('skip').textContent='Skip';$('hint').disabled=false;
+    const goal=next.code.startsWith('M')?'Mate':next.code==='C1'?'Take the loose piece':'Win a piece safely';
+    $('task').textContent='White · '+goal+' in '+next.code[1];
+    feedback.textContent='Select a white piece, then its destination.';
+    stats();draw();
+  }
+  function choose(random=false){
+    let pool=studies.filter(p=>p.level===level&&p!==puzzle);
+    const fresh=pool.filter(p=>!completed.has(p.fen));
+    if(!random&&fresh.length)pool=fresh;
+    loadPuzzle(random?randomize(pool)[0]:pool[0]);
+  }
+  function play([uci,san]){
+    movePiece(pieces,uci);last=uci.slice(2,4);moves.push(san);ply++;draw();
+  }
+  function square(sq){
+    if(waiting||solved)return;
+    const p=pieces[sq];
+    if(p&&p===p.toUpperCase()){
+      selected=sq===selected?null:sq;
+      feedback.textContent=selected?'Move the '+names[p.toLowerCase()]+' from '+sq+'.':'Selection cleared.';
+      draw();return;
+    }
+    if(!selected){feedback.textContent='White to move. Pick a white piece.';return;}
+    const valid=lines.filter(line=>line[ply][0]===selected+sq);
+    if(!valid.length){
+      streak=0;clean=false;stats();
+      feedback.textContent='Try another move. Your '+names[pieces[selected].toLowerCase()]+' is still selected.';return;
+    }
+    selected=null;lines=valid;hinted=false;play(lines[0][ply]);
+    if(ply===lines[0].length){
+      solved=true;
+      if(clean&&!completed.has(puzzle.fen)){streak++;best=Math.max(best,streak);}
+      completed.add(puzzle.fen);stats();
+      $('skip').textContent='Next';$('hint').disabled=true;
+      feedback.textContent='Solved! '+moves.join(' ')+' · '+puzzle.why;
+      return;
+    }
+    waiting=true;feedback.textContent='Correct! '+moves.at(-1)+' · Black to move…';
+    timer=setTimeout(()=>{
+      play(lines[0][ply]);waiting=false;
+      feedback.textContent='Black played '+moves.at(-1)+'. Your move.';
+    },reduced.matches?0:480);
+  }
+  for(let rank=8;rank;rank--)for(const file of files){
+    const sq=file+rank,b=document.createElement('button');b.dataset.square=sq;
+    b.tabIndex=sq==='e1'?0:-1;
+    b.onfocus=()=>{for(const tile of board.children)tile.tabIndex=tile===b?0:-1;};
+    b.onclick=()=>square(sq);board.append(b);
+  }
+  gridArrows(board,8);
+  function change(random){
+    if(!solved)streak=0;
+    choose(random);
+  }
+  $('level').onchange=()=>{level=Number($('level').value);choose();};
+  action('random',()=>change(true));action('skip',()=>change(false));
+  action('retry',()=>loadPuzzle(puzzle,clean&&!solved));
+  action('hint',()=>{
+    if(waiting||solved)return;
+    const move=lines[0][ply][0];
+    feedback.textContent=hinted?'Try '+move.slice(0,2)+' → '+move.slice(2)+'.':ply?'Look at the piece on '+move.slice(0,2)+'.':puzzle.hint;
+    hinted=true;
+  });
+  action('backArcade',arcade);
+  closing=()=>clearTimeout(timer);
+  const previous=studies.find(p=>p.level===level&&p.fen===saved.current&&!completed.has(p.fen));
+  if(previous)loadPuzzle(previous,saved.clean!==false);else choose();
 }
+
+const winRows=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function winner(board){
+  return winRows.find(([a,b,c])=>board[a]&&board[a]===board[b]&&board[a]===board[c]);
+}
+function computerMove(board,level){
+  const free=board.map((p,i)=>p?-1:i).filter(i=>i>=0);
+  if(level==='easy'||(level==='medium'&&Math.random()<.38))return randomize(free)[0];
+  function score(turn,depth,alpha,beta){
+    const row=winner(board);
+    if(row)return board[row[0]]==='O'?10-depth:depth-10;
+    if(!board.includes(''))return 0;
+    let value=turn==='O'?-20:20;
+    for(let i=0;i<9;i++){
+      if(board[i])continue;
+      board[i]=turn;
+      const n=score(turn==='O'?'X':'O',depth+1,alpha,beta);
+      board[i]='';
+      if(turn==='O'){value=Math.max(value,n);alpha=Math.max(alpha,value);}
+      else {value=Math.min(value,n);beta=Math.min(beta,value);}
+      if(alpha>=beta)break;
+    }
+    return value;
+  }
+  let best=-20,pick;
+  for(const i of free){
+    board[i]='O';const n=score('X',1,-20,20);board[i]='';
+    if(n>best){best=n;pick=i;}
+  }
+  return pick;
+}
+function ticTacToe(){
+  show('Arcade · Tic-Tac-Toe','<div class="actions compact"><select id="opponent" aria-label="Opponent"><option value="cpu">Computer</option><option value="local">Two players</option></select>'+
+    '<select id="strength" aria-label="Computer difficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>'+
+    '<div class="labelrow" id="scores"></div><div id="tic" aria-label="Tic-Tac-Toe board"></div><div class="answer" id="turn" role="status"></div>'+
+    '<div class="actions compact">'+key('restart','Restart')+btn('reset','Reset scores')+btn('backArcade','Arcade','plain')+'</div>','pad');
+  const grid=$('tic'),status=$('turn');
+  let board,player,ended,timer,points,scoreKey;
+  const cpu=()=>$('opponent').value==='cpu';
+  function scoreboard(){
+    $('scores').textContent='X '+points.X+' · Draw '+points.draw+' · '+(cpu()?'CPU ':'O ')+points.O;
+  }
+  function play(i){
+    if(ended||board[i])return;
+    board[i]=player;
+    const tile=grid.children[i];
+    tile.textContent=player;tile.dataset.mark=player;
+    tile.setAttribute('aria-label','Cell '+(i+1)+' '+player);
+    const row=winner(board);
+    if(row||!board.includes('')){
+      ended=true;
+      if(row)row.forEach(n=>grid.children[n].classList.add('won'));
+      points[row?player:'draw']++;save(scoreKey,points);scoreboard();
+      status.textContent=!row?'Draw! Another round?':!cpu()?player+' wins!':player==='X'?'You win!':'Computer wins. Try again!';
+      $('restart').textContent='Next round';return;
+    }
+    player=player==='X'?'O':'X';
+    status.textContent=player+' to move.';
+    if(cpu()&&player==='O'){
+      status.textContent='Computer thinking…';
+      timer=setTimeout(()=>play(computerMove(board,$('strength').value)),300);
+    }
+  }
+  function reset(clear=false){
+    clearTimeout(timer);ended=false;player='X';board=Array(9).fill('');
+    $('strength').hidden=!cpu();
+    scoreKey='tic.'+(cpu()?$('strength').value:'local');
+    const old=clear?{}:read(scoreKey,{});
+    points={X:+old.X||0,O:+old.O||0,draw:+old.draw||0};
+    if(clear)save(scoreKey,points);
+    scoreboard();
+    $('restart').textContent='Restart';status.textContent=cpu()?'You play X. Pick a square.':'X to move.';
+    [...grid.children].forEach((b,i)=>{
+      b.textContent='';b.className='';b.removeAttribute('data-mark');
+      b.setAttribute('aria-label','Cell '+(i+1)+' empty');
+    });
+  }
+  for(let i=0;i<9;i++){
+    const b=document.createElement('button');
+    b.onclick=()=>{if(!cpu()||player==='X')play(i);};grid.append(b);
+  }
+  gridArrows(grid,3);
+  $('opponent').onchange=$('strength').onchange=()=>reset();
+  action('restart',()=>reset());action('reset',()=>reset(true));action('backArcade',arcade);
+  closing=()=>clearTimeout(timer);reset();
+}
+
+
 function cube(){
   const seq=[];
   while(seq.length<18){

@@ -4,8 +4,8 @@
 [hidden]{display:none!important}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#04161f;color:var(--ink);font:1rem/1.55 var(--mono)}
 button,a,input,select{font:inherit;color:inherit}
-button,a.key{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+:where(button,a.key){display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
 a{color:var(--sea);text-underline-offset:.22em}
 button:disabled{cursor:default;opacity:.6}
 svg.ico{display:block;width:22px;height:22px;fill:currentColor;flex:none;shape-rendering:crispEdges}
@@ -32,7 +32,7 @@ h1{display:flex;align-items:center}
 .subtle:hover,#close:hover{background:#214856}
 .subtle[aria-pressed=true]{box-shadow:inset 0 0 0 2px #46b5a8,inset 0 -4px #0b222d;background:#124347;color:var(--sea)}
 #explore,.key,.choice,.plain{position:relative;font:1.25rem/1.24 var(--pixel);letter-spacing:.015em;min-height:42px;text-decoration:none;padding:9px 16px 11px;border-radius:4px}
-.primary,.key{background:var(--gold);color:#1f2a2b;box-shadow:inset 0 2px 0 #ffe99a,inset 0 -4px 0 #c28139,0 3px 0 #04131b}
+.primary,.key{border:1px solid #f7bd53;background:var(--gold);color:#1f2a2b;box-shadow:inset 0 2px 0 #ffe99a,inset 0 -4px 0 #c28139,0 3px 0 #04131b}
 #explore{gap:12px;-webkit-text-stroke:.25px}
 #explore svg{width:18px;height:18px}
 .primary:hover,.key:hover{background:#ffdc82}
@@ -49,7 +49,18 @@ body.down #link{color:#ff9676}
 #scene>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #daylight{opacity:0;transition:opacity .5s steps(8)}
 .day #daylight{opacity:1}
-.day #rain,.day #lampglow,.still #rain{display:none}
+.day #rain i{background:#e0fffa;box-shadow:-.13cqw 0 #176482b0;width:max(2px,.19cqw)}
+#rain{mask-image:linear-gradient(to right,#000 0 38%,transparent 38% 43%,#000 43% 98%,transparent 98%)}
+.hidden-tab #scene *{animation-play-state:paused!important}
+#keys,#diffuser,#beam{position:absolute;pointer-events:none}
+#keys{left:25.897%;top:62.062%;width:14.593%;height:6.164%;image-rendering:pixelated}
+#beam{inset:0;background:radial-gradient(ellipse 16% 7% at 56% 34%,#fff8d342,transparent),radial-gradient(ellipse 20% 14% at 55% 77%,#fff2b837,transparent)}
+.day #beam{opacity:.72}
+.bar-off #beam{display:none}
+.bar-off #diffuser{left:47.7%;top:32.25%;width:17%;height:1.82%;background:linear-gradient(#162830 13%,#475558 14% 68%,#2b383e 69%);clip-path:polygon(0 0,40% 0,40% 68%,58% 68%,58% 0,100% 0,100% 100%,0 100%)}
+#music.playing{color:var(--sea);box-shadow:inset 0 0 0 2px #46b5a8}
+#music svg{width:19px}
+.day #lampglow,.still #rain{display:none}
 #rain{position:absolute;left:4%;width:44%;top:0;height:56%;clip-path:polygon(12% 0,100% 0,100% 58%,80% 58%,80% 76%,44% 76%,44% 98%,23% 98%,17% 83%,0 80%,0 48%);pointer-events:none;overflow:hidden}
 #rain i{position:absolute;top:-10%;width:max(2px,.16cqw);height:5%;background:#96dcdf;animation:fall 1.2s steps(50) infinite}
 @keyframes fall{to{transform:translateY(2400%)}}
@@ -94,7 +105,7 @@ body.down #link{color:#ff9676}
 #pan svg{width:20px}
 
 /* The little windows share a title bar and the same keyboard controls. */
-dialog{background:#0a242f;color:var(--ink);width:min(520px,94vw);max-width:96vw;padding:0;border:2px solid #648d8d;border-radius:6px;box-shadow:0 0 0 4px #05151d,0 13px 0 #02141dad,0 28px 50px #01131aa8;max-height:92vh;max-height:92dvh;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#397180 #0a242f}
+dialog{scroll-padding-block:68px 14px;background:#0a242f;color:var(--ink);width:min(520px,94vw);max-width:96vw;padding:0;border:2px solid #648d8d;border-radius:6px;box-shadow:0 0 0 4px #05151d,0 13px 0 #02141dad,0 28px 50px #01131aa8;max-height:92vh;max-height:92dvh;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#397180 #0a242f}
 dialog.wide{width:min(640px,94vw)}
 dialog::backdrop{background:#03151ea8;backdrop-filter:blur(4px)}
 #bar{display:flex;align-items:center;gap:13px;position:sticky;top:0;z-index:5;padding:9px 12px 9px 20px;background:#153e49;border-bottom:2px solid #42707a;font:1.25rem/1.3 var(--pixel)}
@@ -126,8 +137,8 @@ dialog::backdrop{background:#03151ea8;backdrop-filter:blur(4px)}
 .meter{height:6px;background:#25454e;margin:10px 0 14px}
 .meter div{height:100%;background:var(--sea)}
 #progress{white-space:nowrap}
-#albumFrame{display:grid;place-items:center;height:min(50vh,470px);height:min(50dvh,470px);background:#051720;margin-bottom:14px}
-#albumFrame img{height:100%;width:100%;min-width:0;min-height:0;object-fit:contain}
+#albumFrame{display:grid;place-items:center;touch-action:pan-y pinch-zoom;background:#051720;margin-bottom:14px}
+#albumFrame img{display:block;width:auto;height:auto;max-width:100%;max-height:min(56vh,500px);max-height:min(56dvh,500px);min-width:0;object-fit:contain}
 .center{justify-content:center;text-align:center}
 #albumNav button{flex:1}
 #caption{margin:.6em 0 1em!important}
@@ -144,8 +155,8 @@ dialog::backdrop{background:#03151ea8;backdrop-filter:blur(4px)}
 .wall-sample svg{width:100%;height:100%;position:absolute;inset:0}
 .wall-sample.original{background:url(./room.png) 58.2% 49% / 342% auto no-repeat}
 .answer{margin:13px 0 0!important;color:var(--gold);min-height:1.5em}
-#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,47vh);margin:0 auto;aspect-ratio:1}
-.tile{aspect-ratio:1;font:clamp(17px,min(7.6vw,4vh),34px)/1 'DejaVu Sans','Segoe UI Symbol',sans-serif;color:#0a202c;position:relative}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(100%,43vh,360px);margin:0 auto;aspect-ratio:1}
+.tile{aspect-ratio:1;font:clamp(17px,min(7.6vw,3.85vh),34px)/1 'DejaVu Sans','Segoe UI Symbol',sans-serif;color:#0a202c;position:relative}
 .tile.light{background:#e7d7b3}.tile.dark{background:#548f8b}
 .tile.chosen,.tile.done{background:#ffd06a}
 .tile:hover,.tile:focus-visible{box-shadow:inset 0 0 0 3px #a5ffeb;z-index:1}
@@ -208,7 +219,8 @@ dialog::backdrop{background:#03151ea8;backdrop-filter:blur(4px)}
   #field{max-width:50vw;margin:6px auto}
 }
 @media(prefers-reduced-motion:reduce){
-  #rain i,#sparks{display:none}
+  #sparks{display:none}
+  #rain i{animation:none;top:var(--rest)}
   #lampglow,.led{animation:none}
   #daylight{transition:none}
   .heart{animation:none;opacity:1}
@@ -223,3 +235,50 @@ dialog::backdrop{background:#03151ea8;backdrop-filter:blur(4px)}
 @media(max-width:370px){#bar{font-size:1.1rem;gap:8px}#inside{padding:12px}.rows{gap:6px}#menu .choice{padding:7px;font-size:1rem}}
 @media(min-aspect-ratio:17/10) and (max-height:800px){header.strip,footer.strip{min-height:52px;padding-block:6px}}
 
+
+/* Player and tabletop games use the room's shared button and text styles. */
+select{min-height:42px;border:2px solid var(--line);border-radius:4px;padding:4px 8px;font:1.125rem var(--pixel);background:var(--panel);color:var(--ink);max-width:100%}
+.compact{margin-top:14px;gap:8px}
+.compact .choice,.transport .choice,.compact .key{flex:1;justify-content:center;padding:9px 10px 11px}
+.compact .choice[aria-pressed=true]{color:var(--sea);box-shadow:inset 0 0 0 2px #46b5a8}
+.compact select{flex:1 1 auto}
+.record{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.record>span{display:grid;place-items:center;width:72px;height:72px;flex:none;color:var(--gold);background:repeating-radial-gradient(circle,#0b2732 0 4px,#194655 4px 6px);border:3px solid #477079;border-radius:50%}
+.record .ico{width:34px;height:34px}
+#inside .record h3{margin:0}
+#inside #playerStatus{margin-top:3px;color:var(--sea)}
+.transport .key{min-width:28%}
+.volume{display:grid;grid-template-columns:64px 1fr 49px;align-items:center;min-height:42px;gap:12px}
+.volume input{margin:0;width:100%;min-width:0;accent-color:var(--gold);height:36px;cursor:pointer}
+.volume output{text-align:right;color:var(--sea)}
+#creditList{border-left:3px solid var(--line);padding-left:14px;margin-bottom:14px}
+#creditList a,#gameNote a{display:inline-block;padding-block:4px}
+#counts,#scores{text-align:center;color:var(--sea);margin:10px 0;font:1rem/1.4 var(--pixel);display:block}
+#task{text-align:center;margin:0 0 10px}
+#feedback,#turn{text-align:center;font-size:.95rem;line-height:1.4}
+#tic{display:grid;grid-template-columns:repeat(3,1fr);margin:12px auto;width:min(100%,42vh,324px);gap:6px}
+#tic button{aspect-ratio:1;background:#153b49;box-shadow:inset 0 -5px #081d26,inset 0 0 0 2px #386575;border-radius:3px;color:var(--sea);font:clamp(1.8rem,min(14vw,8vh),4rem)/1 var(--pixel)}
+#tic button:hover{background:#215462}
+#tic button[data-mark=X]{color:var(--gold)}
+#tic button.won{background:#2a635e;box-shadow:inset 0 0 0 3px var(--sea)}
+@media(prefers-reduced-motion:no-preference){
+  #tic .won{animation:victory .32s steps(3) 2}
+  @keyframes victory{50%{transform:translateY(-3px);background:#38685d}}
+}
+@media(max-width:850px){#clock .place{display:none}}
+@media(max-width:640px){#message{position:static;transform:none;flex:1;max-width:none;margin:auto}}
+@media(max-width:410px){
+  .tools{gap:4px}.tools .subtle,#hints{width:36px;min-width:36px;height:40px}
+  .strip{padding-inline:9px;gap:6px}
+  #brand{font-size:1.18rem}
+  #brand img{width:25px}
+  #clock{font-size:1rem}
+  .compact .plain{font-size:1rem}
+  .compact .choice,.compact .key,.transport .choice{padding-inline:6px;min-width:0}
+  #trackInfo{font-size:.85rem}
+  #menu .choice{font-size:1rem}
+  .record{gap:10px}.record>span{width:56px;height:56px}
+}
+@media(max-width:359px){#brand img,#albumNav svg{display:none}#brand{font-size:1.08rem}.compact{gap:6px}#level{font-size:1rem;padding:3px}#random{font-size:1rem}}
+@media(max-height:530px){#board{width:min(100%,310px)}.tile{font-size:1.44rem}}
+@media(max-width:390px) and (max-height:530px){.wide #menu{grid-template-columns:repeat(2,minmax(0,1fr))}}

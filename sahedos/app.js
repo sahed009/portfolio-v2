@@ -30,6 +30,7 @@ const assets = {
   cup:'M1 5h14v6h-4v2H9v1H3v-1H1zM11 7v2h2V7zM3 1h2v2H3zm4 1h2v2H7z',
   book:'M1 2h5v1h4V2h5v11h-5v1H6v-1H1zm2 2v7h3v1h1V5H6V4zm7 0v1H9v7h1v-1h3V4z',
   leaf:'M7 14V9H4V8H2V6H1V3h4v1h2v2h1v2h1V4h1V2h2V1h3v4h-1v2h-2v1h-2v2H9v4z',
+  music:'M5 3h3V2h4V1h3v11h-1v1h-4v-1H9V9h1V8h3V5L7 6v8H6v1H2v-1H1v-3h1v-1h3z',
   about:'M7 1h2v2H7zM5 5h4v8h3v2H4v-2h3V7H5z'
 };
 function icon(id) {
@@ -66,6 +67,7 @@ let closing=()=>{};
 function dismiss(){
   closing();closing=()=>{};
   if(dialog.open)dialog.close();
+  $('inside').replaceChildren();
 }
 function show(title,html,ico='menu',wide=false){
   closing();closing=()=>{};
@@ -153,9 +155,9 @@ jumps.forEach((b,i)=>{
 fit();
 new ResizeObserver(fit).observe(view);
 addEventListener('resize',fit);
-for(let i=0;i<48;i++){
+for(let i=0;i<58;i++){
   const drop=document.createElement('i');
-  drop.style.cssText='left:'+Math.random()*100+'%;animation-duration:'+(.8+Math.random()*.7)+'s;animation-delay:-'+Math.random()*2+'s;opacity:'+(.17+.38*Math.random());
+  drop.style.cssText='left:'+Math.random()*100+'%;animation-duration:'+(.8+Math.random()*.7)+'s;animation-delay:-'+Math.random()*2+'s;opacity:'+(.35+.5*Math.random())+';--rest:'+Math.random()*96+'%';
   $('rain').append(drop);
 }
 [[13,66],[69,36],[90,70],[31,42],[78,43]].forEach(([x,y],i)=>{
@@ -163,12 +165,21 @@ for(let i=0;i<48;i++){
   s.style.cssText='left:'+x+'%;top:'+y+'%;animation-delay:'+(-i*1.4-.54)+'s';
   $('sparks').append(s);
 });
+let raining=true;
+let lightOn=read('lightbar',true)===true;
+const presets=['Original red','Monsoon teal','Warm amber','Purple','Ice blue','Rainbow','Lighting off'];
+let rgb=Number(read('rgb',0));
+if(!Number.isInteger(rgb)||!presets[rgb])rgb=0;
+const levelValue=(key,fallback)=>Math.min(1,Math.max(0,Number(read(key,fallback))||0));
+let rainLevel=levelValue('rainVolume',.56);
 function soundFX(){
-  $('shower').volume=.56;
-  if(!muted && !isDay && !document.hidden && !root.classList.contains('still')){
-    $('shower').play().catch(e=>{if(e.name!=='AbortError')say('Tap the sound button to retry.');});
-  }else $('shower').pause();
+  const audio=$('shower');
+  audio.volume=rainLevel;
+  if(!muted&&raining&&rainLevel>0&&!document.hidden){
+    if(audio.paused)audio.play().catch(e=>{if(e.name!=='AbortError'&&!muted&&raining)say('Rain audio blocked. Tap Sound to retry.');});
+  }else audio.pause();
   if(muted||document.hidden)$('purr').pause();
+  if(muted)$('deck').pause();
 }
 function toggleSound(){
   muted=!muted;
@@ -177,31 +188,67 @@ function toggleSound(){
   $('sound').setAttribute('aria-label',muted?'Turn on sound':'Mute sound');
   $('sound').title=muted?'Turn on sound (M)':'Mute sound (M)';
   soundFX();
-  say(muted?'Sound off.':isDay||root.classList.contains('still')?'Sound on. Give Lily a scratch.':'Sound on. Rain over Sylhet.');
+  say(muted?'Sound off.':!raining||!rainLevel?'Sound on. Give Lily a scratch.':'Sound on. Rain over Sylhet.');
 }
 action('sound',toggleSound);
-document.addEventListener('visibilitychange',soundFX);
+document.addEventListener('visibilitychange',()=>{
+  root.classList.toggle('hidden-tab',document.hidden);soundFX();
+});
+function labelSpot(id,label,pressed){
+  const b=$(id);
+  b.querySelector('.tag').textContent=label;
+  b.setAttribute('aria-label',label);
+  if(pressed!==undefined)b.setAttribute('aria-pressed',pressed);
+}
+function sky(){
+  root.classList.toggle('day',isDay);
+  root.classList.toggle('still',!raining);
+  $('weatherIcon').innerHTML=icon(raining?'rain':isDay?'sun':'moon');
+  if(!focusUntil)$('edition').textContent=isDay?'Day Shift':'After Hours';
+  labelSpot('window',raining?'Turn rain off':'Turn rain on',raining);
+  labelSpot('lamp',isDay?'Switch to night':'Switch to day',isDay);
+  scene.querySelector('img').alt=(isDay?'Day':'Night')+' in Sylhet, '+(raining?'raining':'dry')+'. Lily sleeps beside a laptop, monitor, home server and two docked gamepads.';
+}
 function lamp(){
-  isDay=root.classList.toggle('day');
-  $('weatherIcon').innerHTML=icon(isDay?'sun':'moon');
-  $('edition').textContent=isDay?'Day Shift':'After Hours';
-  $('window').querySelector('.tag').textContent=isDay?'Bring back rain':'Rain';
-  $('window').setAttribute('aria-label',isDay?'Bring back rain':'Rain');
-  scene.querySelector('img').alt=(isDay?'Morning in Sylhet.':'Rain falls over Sylhet.')+' Lily rests beside a laptop, monitor, home server and two docked gamepads.';
-  soundFX();say(isDay?'Sunlight on the desk.':'Back to a rainy night in Sylhet.');
+  isDay=!isDay;sky();paintKeys();
+  say((isDay?'Daylight':'Nightfall')+' · '+(raining?'Rain on.':'Clear skies.'));
 }
 function rain(){
-  if(isDay){root.classList.remove('still');lamp();return;}
-  const still=root.classList.toggle('still');
-  soundFX();
-  say(still?'Rain paused.':reduced.matches?'Rain on. Motion stays reduced.':'It’s raining again.');
+  raining=!raining;sky();soundFX();
+  say(!raining?'Rain off.':reduced.matches?'Rain on. Motion stays reduced.':'Rain on · '+(isDay?'Sunshower!':'Monsoon night.'));
 }
-const album=[
-  ['lookout.webp','Lily on lookout','Lily sits tall under a canopy of leaves.'],
-  ['hunt.webp','Something moved','Lily leans down to inspect a leaf.'],
-  ['nap.webp','Five more minutes','A sleepy Lily on the patterned bedspread.'],
-  ['shift.jpg','The night shift','Close-up of Lily with wide, curious eyes.']
-];
+function barState(){
+  root.classList.toggle('bar-off',!lightOn);
+  labelSpot('lightbar','Turn light bar '+(lightOn?'off':'on'),lightOn);
+}
+function lightBar(){
+  lightOn=!lightOn;save('lightbar',lightOn);barState();
+  say(lightOn?'Light bar on.':'Light bar off.');
+}
+// Remap only LED pixels on the built-in keyboard at the artwork's native resolution.
+function paintKeys(){
+  const canvas=$('keys'),img=scene.querySelector(isDay?'#daylight':'img');
+  labelSpot('rgb','Laptop RGB · '+presets[rgb]);
+  canvas.hidden=!rgb;
+  if(!rgb||!img.complete||!img.naturalWidth)return;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,433,584,244,58,0,0,244,58);
+  const pixels=ctx.getImageData(0,0,244,58),d=pixels.data;
+  const colors=[[230,39,29],[60,255,205],[255,176,41],[181,93,255],[138,215,255],null,[54,63,67]];
+  const spectrum=[colors[0],colors[2],[226,239,91],colors[1],colors[4],colors[3],[255,102,166]];
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2],x=(i/4)%244,y=Math.floor(i/976);
+    if(r<48||r<g*1.48||r<b*1.48||x<3+y*.46){d[i+3]=0;continue;}
+    const c=rgb===5?spectrum[Math.max(0,Math.min(6,Math.floor((x-y*.46)/31)))]:colors[rgb];
+    const strength=Math.min(1,Math.max(0,(r-g)/185));
+    for(let j=0;j<3;j++)d[i+j]=[22,34,40][j]*(1-strength)+c[j]*strength;
+  }
+  ctx.putImageData(pixels,0,0);
+}
+function keyboardRGB(){
+  rgb=(rgb+1)%presets.length;save('rgb',rgb);paintKeys();
+  say(rgb===5?'Rainbow! RGB makes everything faster. Allegedly.':presets[rgb]+'.');
+}
 function camera(index=0){
   show('Lily · Photo album','<div id="albumFrame"><img id="photo" alt=""></div><div class="labelrow"><span id="caption"></span><span id="frame"></span></div><div class="actions" id="albumNav">'+btn('prev','Previous')+key('next','Next photo')+'</div><small>Photos by Sahed · Sylhet, Bangladesh</small>','camera');
   function move(dir){
@@ -214,8 +261,8 @@ function camera(index=0){
   const keyDown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}};
   window.addEventListener('keydown',keyDown);
   let start;
-  $('albumFrame').ontouchstart=e=>{start=e.touches[0].clientX;};
-  $('albumFrame').ontouchend=e=>{const diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>40)move(diff<0?1:-1);};
+  $('albumFrame').ontouchstart=e=>{start=e.touches[0];};
+  $('albumFrame').ontouchend=e=>{if(!start)return;const end=e.changedTouches[0],diff=end.clientX-start.clientX;if(Math.abs(diff)>40&&Math.abs(diff)>Math.abs(end.clientY-start.clientY))move(diff<0?1:-1);};
   closing=()=>{window.removeEventListener('keydown',keyDown);$('photo').removeAttribute('src');};
 }
 let bubbleTimer;
@@ -237,7 +284,7 @@ function network(down){
   $('netlabel').textContent=down?'Link down':'Lab online';
   $('signal').innerHTML=icon(down?'x':'signal');
   $('link').setAttribute('aria-label',down?'Link down. Open support drill':'Home lab online. Open server');
-  $('server').querySelector('.tag').textContent=down?'Link down!':'Home server';
+  labelSpot('server',down?'Link down!':'Home server');
   root.classList.toggle('awake',down && awake);
   if(down)say(awake?'Lily knocked a cable loose! Check the server.':'Lab offline. Check the server.');
   else {awake=false;pets=0;say('Lab back online. Lily pleads innocent.');}
@@ -250,7 +297,7 @@ function server(){
     action('cable',()=>{
       network(false);
       show('Incident resolved','<h3>Link restored</h3><p>The plug was under Lily’s paw. Reseating it brought the link light back. Both services respond again.</p><p><b>Handover</b> · One host affected. Cable reseated and both services tested.</p><div class="actions">'+key('back','Back to desk')+btn('lilyPhoto','See the culprit')+'</div>','server');
-      action('back',dismiss);action('lilyPhoto',()=>camera(3));
+      action('back',dismiss);action('lilyPhoto',()=>camera(Math.max(0,album.findIndex(p=>p[0]==='shift.jpg'))));
     });
     return;
   }
@@ -365,26 +412,29 @@ function coffee(){
   [5,15,25].forEach(m=>action('t'+m,()=>select(m)));select(focusLength);
   action('focusToggle',()=>{
     if(focusUntil){clearInterval(focusTimer);focusUntil=0;coffee();return;}
-    focusUntil=Date.now()+focusLength*60000;focusTimer=setInterval(timerTick,500);coffee();
+    focusUntil=Date.now()+focusLength*60000;focusTimer=setInterval(timerTick,1000);coffee();
   });
 }
 const objects=[
   ['cat','Pet Lily','paw',9,641,332,192,pet],
   ['camera','Lily’s album','camera',1483,48,154,126,camera],
-  ['monitor','Desktop','screen',675,292,530,338,monitor],
-  ['laptop','Terminal','terminal',397,400,273,275,terminal],
+  ['monitor','Desktop','screen',675,334,530,296,monitor],
+  ['laptop','Terminal','terminal',397,400,273,176,terminal],
+  ['rgb','Laptop RGB','lamp',420,577,250,86,keyboardRGB],
+  ['lightbar','Light bar','lamp',788,269,302,65,lightBar],
   ['collection','Game shelf','pad',1239,672,189,158,collection],
   ['arcade','Arcade','play',1431,672,204,158,()=>arcade()],
   ['server','Home server','server',1218,493,214,174,server],
   ['numbers','Subnet quiz','menu',1078,670,116,110,()=>quiz()],
   ['rook','Chess','rook',1265,401,90,91,()=>chess()],
   ['cube','Cube timer','cube',399,750,105,99,()=>cube()],
-  ['coffee','Focus timer','cup',344,660,102,94,coffee],
+  ['coffee','Focus timer','cup',344,665,102,85,coffee],
   ['lamp','Day / night','lamp',1377,228,265,190,lamp],
   ['window','Rain','rain',130,53,540,346,rain],
   ['books','About Sahed','book',1249,8,228,164,about]
 ];
-const found=new Set(read('found',[]));
+const discovered=read('found',[]);
+const found=new Set(Array.isArray(discovered)?discovered:[]);
 for(const [id,name,ico,x,y,w,h] of objects){
   const spot=document.createElement('button');
   spot.id=id;spot.dataset.id=id;spot.className='spot'+(found.has(id)?' found':'')+(y<120?' above':'');
@@ -395,6 +445,8 @@ for(const [id,name,ico,x,y,w,h] of objects){
   spot.onclick=()=>activate(id);
   $('spots').append(spot);
 }
+sky();barState();paintKeys();
+for(const img of scene.querySelectorAll('img'))img.addEventListener('load',paintKeys);
 function activate(id,pan=false){
   const [,,,x,,w,,fn]=objects.find(item=>item[0]===id);
   if(pan && wideRoom)look((x+w/2)/1672);
@@ -406,10 +458,10 @@ function explore(){
   show('Explore the room','<div class="labelrow"><span>'+(count===objects.length?'All found! Lily approves.':'Objects found')+'</span><span id="progress">'+count+' / '+objects.length+'</span></div><div class="meter"><div style="width:'+100*count/objects.length+'%"></div></div><div class="rows" id="menu"></div><small>Try petting Lily three times. Keyboard shortcuts are H for hints, M for sound, E for Explore and Esc to close.</small>','menu',true);
   for(const [id,name,ico] of objects){
     const b=document.createElement('button');b.className='choice'+(found.has(id)?' found':'');
-    b.innerHTML=icon(ico)+name;b.onclick=()=>{dismiss();activate(id,true);};$('menu').append(b);
+    b.innerHTML=icon(ico)+(id==='rgb'?name:$(id).getAttribute('aria-label'));b.onclick=()=>{dismiss();activate(id,true);};$('menu').append(b);
   }
 }
-for(const [id,x,y,w,h,to] of [['keyboard',665,717,316,103,'laptop'],['mouse',994,732,84,82,'monitor'],['stand',1472,410,165,254,'lamp'],['plant',31,420,181,218,'books'],['glasses',726,662,137,52,'books']]){
+for(const [id,x,y,w,h,to] of [['keyboard',665,717,316,103,'laptop'],['mouse',994,732,84,82,'monitor'],['stand',1472,418,165,246,'lamp'],['plant',31,420,181,218,'books'],['glasses',726,662,137,52,'books']]){
   const s=document.createElement('div');s.className='spot extra';s.setAttribute('aria-hidden','true');
   s.style.cssText='--x:'+x/16.72+'%;--y:'+y/9.41+'%;--w:'+w/16.72+'%;--h:'+h/9.41+'%';
   s.onclick=()=>activate(to);$('spots').append(s);
