@@ -23,7 +23,8 @@ async function exercise(browser,name,options){
   });
   const at=selector=>page.locator(selector);
   const click=async id=>{const b=at('#'+id);await (phone?b.tap():b.click());};
-  const close=()=>click('close');
+  const close=async()=>{await click('close');await at('#panel').waitFor({state:'hidden'});};
+  const center=async id=>{if(phone)await at('#'+id).evaluate(el=>el.scrollIntoView({inline:'center',block:'nearest',behavior:'instant'}));};
   async function shot(label){
     await page.mouse.move(1,1);
     await page.evaluate(()=>document.fonts.ready);
@@ -34,7 +35,7 @@ async function exercise(browser,name,options){
       return nodes.filter(n=>n.scrollWidth>n.clientWidth+1).map(n=>n.tagName);
     });
     assert.deepEqual(overflow,[],label+' width '+name+' '+overflow);
-    if(!name.startsWith('small'))await page.screenshot({path:'test-results/'+name+'-'+label+'.png',scale:'css'});
+    if(!name.startsWith('small'))await page.screenshot({path:'test-results/'+name+'-'+label+'.jpg',quality:93,scale:'css'});
   }
   async function jump(index){
     if(phone){await at('#pan button').nth(index).tap();await pause(650);}
@@ -67,7 +68,13 @@ async function exercise(browser,name,options){
     await jump(2);await click('collection');await linkStyle();
     await at('#shelf button').nth(1).click();assert.match(await read('gameNote'),/Nine Sols/);
     await shot('game-shelf');await close();
-    await click('camera');await click('prev');
+    await click('camera');
+    const total=Number((await read('frame')).split('/')[1]);
+    assert.ok(total>=4);
+    for(let n=0;n<3;n++){
+      await at('#photo').evaluate(img=>img.decode());
+      await click('next');
+    }
     await at('#photo').evaluate(img=>img.decode());
     assert.ok(await at('#photo').evaluate(img=>img.naturalHeight>img.naturalWidth));
     await shot('night-shift');await click('next');await page.keyboard.press('ArrowLeft');
@@ -77,7 +84,9 @@ async function exercise(browser,name,options){
       for(const [type,x] of [['touchStart',.8],['touchMove',.2],['touchEnd',0]]){
         await session.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x:r.x+x*r.width,y:r.y+.5*r.height}]:[]});
       }
-      await at('#frame').getByText('1 / 4',{exact:true}).waitFor();
+      await at('#frame').getByText('5 / '+total,{exact:true}).or(at('#frame').getByText('1 / '+total,{exact:true})).waitFor();
+      await at('#photo').evaluate(img=>img.decode());
+      await pause(350);
     }
     await close();
     console.log('QA '+name+' lighting');
@@ -92,7 +101,7 @@ async function exercise(browser,name,options){
     await jump(2);await click('lamp');await pause(570);await jump(0);await state(false,false);
     await shot('night-dry');await click('window');await state(false,true);
     await jump(1);
-    if(phone)await at('#rgb').scrollIntoViewIfNeeded();
+    await center('rgb');
     for(const color of ['red','teal','amber','purple','ice','rainbow','off']){
       if(color!=='red')await click('rgb');
       await shot('rgb-'+color);
@@ -103,11 +112,11 @@ async function exercise(browser,name,options){
     await click('monitor');await at('#walls button').nth(1).click();
     await jump(1);await shot('light-on');await click('lightbar');await shot('light-off');
     await click('monitor');await at('#walls button').nth(0).click();
-    await at('#cube').scrollIntoViewIfNeeded();await shot('cube');
+    await center('cube');await shot('cube');
     await click('cube');await click('start');await close();
     await jump(0);for(let i=0;i<3;i++)await click('cat');
     await click('link');await click('cable');await click('back');
-    await click('explore');await shot('explore');await close();
+    await click('explore');assert.equal(await read('progress'),'12 / 16');await shot('explore');await close();
     console.log('QA '+name+' player');
     await click('music');await shot('player');
     assert(!requests.some(r=>r.includes('music/')));
@@ -116,7 +125,8 @@ async function exercise(browser,name,options){
     await click('backMusic');await click('playMusic');
     await audio('deck',false);await audio('shower',false);
     await click('nextTrack');await audio('deck',false);assert.equal(await read('trackTitle'),'Wonderment');
-    await click('previousTrack');await audio('deck',false);
+    await click('nextTrack');await audio('deck',false);assert.equal(await read('trackTitle'),'Wonderland');
+    await click('previousTrack');await audio('deck',false);assert.equal(await read('trackTitle'),'Wonderment');
     await click('mix');await click('repeat');
     await at('#vol0').fill('23');await at('#vol1').fill('17');
     await click('rainMix');await audio('shower',true);await audio('deck',false);

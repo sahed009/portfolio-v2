@@ -14,7 +14,7 @@ for(const f of ['room.png','morning.png']){
   assert.equal(b.readUInt32BE(16),1672);
   assert.equal(b.readUInt32BE(20),941);
 }
-for(const f of ['bits.woff','favicon.svg','rain.mp3','purr.mp3','album/hunt.webp','album/lookout.webp','album/shift.jpg','album/nap.webp']){
+for(const f of ['bits.woff','favicon.svg','rain.mp3','purr.mp3']){
   assert.ok(fs.statSync(root+f).size>500,f);
 }
 assert.ok(html.indexOf('./app.js')<html.indexOf('./games.js'));
@@ -62,9 +62,9 @@ for(const t of tracks){
 const album=vm.runInNewContext(photos+';album');
 assert.ok(album.length>=4);
 assert.equal(album.length,new Set(album.map(a=>a[0])).size);
-for(const [file,title,alt] of album){
+for(const [file,title,alt,width,height] of album){
   assert.match(file,/^[a-z0-9_-]+\.(webp|jpg|png)$/);
-  assert.ok(title&&alt);
+  assert.ok(title&&alt&&width>0&&height>0);
   const data=fs.readFileSync(root+'album/'+file);
   assert.ok(!/Exif\0\0|EXIF|xmpmeta/.test(data.toString('latin1')),file);
   if(file==='shift.jpg'){

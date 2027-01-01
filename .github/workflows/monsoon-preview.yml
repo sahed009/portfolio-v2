@@ -4,6 +4,7 @@ on:
     branches: [codex/sahedos-v1.1]
 permissions:
   contents: read
+  deployments: read
 concurrency:
   group: monsoon-preview
   cancel-in-progress: true
@@ -29,10 +30,24 @@ jobs:
           "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium firefox
       - name: Check desktop and touch layouts
         run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/browser-check.cjs
+      - name: Link the preview for this exact commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$GITHUB_SHA&per_page=10" --jq '.[].id' |
+          while read -r id; do
+            gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[].environment_url' |
+            sort -u | while read -r url; do
+              if [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app/?$ ]]; then
+                echo "Preview URL $url" | tee -a "$GITHUB_STEP_SUMMARY"
+              fi
+            done
+          done
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
           name: SahedOS-screenshots
-          path: test-results/*.png
+          path: test-results/*.jpg
           retention-days: 14
           if-no-files-found: warn

@@ -253,7 +253,8 @@ function camera(index=0){
   show('Lily · Photo album','<div id="albumFrame"><img id="photo" alt=""></div><div class="labelrow"><span id="caption"></span><span id="frame"></span></div><div class="actions" id="albumNav">'+btn('prev','Previous')+key('next','Next photo')+'</div><small>Photos by Sahed · Sylhet, Bangladesh</small>','camera');
   function move(dir){
     index=(index+dir+album.length)%album.length;
-    const [filename,caption,alt]=album[index];
+    const [filename,caption,alt,width,height]=album[index];
+    $('photo').width=width;$('photo').height=height;
     $('photo').src='./album/'+filename;
     $('photo').alt=alt;$('caption').textContent=caption;$('frame').textContent=(index+1)+' / '+album.length;
   }
@@ -261,7 +262,8 @@ function camera(index=0){
   const keyDown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1);}};
   window.addEventListener('keydown',keyDown);
   let start;
-  $('albumFrame').ontouchstart=e=>{start=e.touches[0];};
+  $('albumFrame').ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null;};
+  $('albumFrame').ontouchcancel=()=>{start=null;};
   $('albumFrame').ontouchend=e=>{if(!start)return;const end=e.changedTouches[0],diff=end.clientX-start.clientX;if(Math.abs(diff)>40&&Math.abs(diff)>Math.abs(end.clientY-start.clientY))move(diff<0?1:-1);};
   closing=()=>{window.removeEventListener('keydown',keyDown);$('photo').removeAttribute('src');};
 }

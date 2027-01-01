@@ -50,14 +50,14 @@ body.down #link{color:#ff9676}
 #daylight{opacity:0;transition:opacity .5s steps(8)}
 .day #daylight{opacity:1}
 .day #rain i{background:#e0fffa;box-shadow:-.13cqw 0 #176482b0;width:max(2px,.19cqw)}
-#rain{mask-image:linear-gradient(to right,#000 0 38%,transparent 38% 43%,#000 43% 98%,transparent 98%)}
+#rain{mask-image:linear-gradient(to right,#000 0 38%,transparent 38% 43%,#000 43% 98%,transparent 98%),linear-gradient(#000 0 5%,transparent 5% 12%,#000 12%);mask-composite:intersect}
 .hidden-tab #scene *{animation-play-state:paused!important}
 #keys,#diffuser,#beam{position:absolute;pointer-events:none}
 #keys{left:25.897%;top:62.062%;width:14.593%;height:6.164%;image-rendering:pixelated}
 #beam{inset:0;background:radial-gradient(ellipse 16% 7% at 56% 34%,#fff8d342,transparent),radial-gradient(ellipse 20% 14% at 55% 77%,#fff2b837,transparent)}
 .day #beam{opacity:.72}
 .bar-off #beam{display:none}
-.bar-off #diffuser{left:47.7%;top:32.25%;width:17%;height:1.82%;background:linear-gradient(#162830 13%,#475558 14% 68%,#2b383e 69%);clip-path:polygon(0 0,40% 0,40% 68%,58% 68%,58% 0,100% 0,100% 100%,0 100%)}
+.bar-off #diffuser{left:47.6%;top:32.25%;width:17.15%;height:1.84%;background:linear-gradient(#162830 13%,#475558 14% 68%,#2b383e 69%);clip-path:polygon(0 0,41% 0,41% 56%,57% 56%,57% 0,100% 0,100% 100%,0 100%)}
 #music.playing{color:var(--sea);box-shadow:inset 0 0 0 2px #46b5a8}
 #music svg{width:19px}
 .day #lampglow,.still #rain{display:none}
@@ -137,8 +137,8 @@ dialog::backdrop{background:#03151ea8;backdrop-filter:blur(4px)}
 .meter{height:6px;background:#25454e;margin:10px 0 14px}
 .meter div{height:100%;background:var(--sea)}
 #progress{white-space:nowrap}
-#albumFrame{display:grid;place-items:center;touch-action:pan-y pinch-zoom;background:#051720;margin-bottom:14px}
-#albumFrame img{display:block;width:auto;height:auto;max-width:100%;max-height:min(56vh,500px);max-height:min(56dvh,500px);min-width:0;object-fit:contain}
+#albumFrame{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;touch-action:pan-y pinch-zoom;background:#051720;margin-bottom:14px}
+#albumFrame img{display:block;width:100%;height:auto;max-width:100%;max-height:min(56vh,500px);max-height:min(56dvh,500px);min-width:0;object-fit:contain}
 .center{justify-content:center;text-align:center}
 #albumNav button{flex:1}
 #caption{margin:.6em 0 1em!important}
