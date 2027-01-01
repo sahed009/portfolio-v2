@@ -30,6 +30,12 @@ jobs:
           "$RUNNER_TEMP/qa/node_modules/.bin/playwright" install --with-deps chromium firefox
       - name: Check desktop and touch layouts
         run: NODE_PATH="$RUNNER_TEMP/qa/node_modules" node scripts/browser-check.cjs
+      - name: Report anonymous responses from the public site and profile links
+        run: |
+          for url in https://www.sahedcodes.com/ https://github.com/sahed009 https://www.youtube.com/@notstillsahed 'https://www.youtube.com/@notstillsahed/search?query=Silksong' 'https://www.youtube.com/@notstillsahed/search?query=Nine%20Sols'; do
+            status=$(curl --proto '=https' -Ls --max-time 10 -o /dev/null -w '%{http_code}' "$url" || true)
+            echo "Link check $status $url"
+          done
       - name: Link the preview for this exact commit
         if: always()
         env:

@@ -248,7 +248,7 @@ function chess(){
     clearTimeout(timer);puzzle=next;clean=pristine;
     pieces=position(next.fen);lines=next.lines;ply=0;moves=[];
     selected=last=null;solved=waiting=hinted=false;
-    $('skip').textContent='Skip';$('hint').disabled=false;
+    $('skip').textContent='Skip';$('hint').disabled=false;dialog.scrollTop=0;
     const goal=next.code.startsWith('M')?'Mate':next.code==='C1'?'Take the loose piece':'Win a piece safely';
     $('task').textContent='White · '+goal+' in '+next.code[1];
     feedback.textContent='Select a white piece, then its destination.';
@@ -284,6 +284,7 @@ function chess(){
       completed.add(puzzle.fen);stats();
       $('skip').textContent='Next';$('hint').disabled=true;
       feedback.textContent='Solved! '+moves.join(' ')+' · '+puzzle.why;
+      if(dialog.scrollHeight>dialog.clientHeight)dialog.scrollTop=dialog.scrollHeight;
       return;
     }
     waiting=true;feedback.textContent='Correct! '+moves.at(-1)+' · Black to move…';

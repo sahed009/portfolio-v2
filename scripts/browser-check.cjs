@@ -69,22 +69,24 @@ async function exercise(browser,name,options){
     await at('#shelf button').nth(1).click();assert.match(await read('gameNote'),/Nine Sols/);
     await shot('game-shelf');await close();
     await click('camera');
-    const total=Number((await read('frame')).split('/')[1]);
-    assert.ok(total>=4);
-    for(let n=0;n<3;n++){
+    const photos=require('node:vm').runInNewContext(fs.readFileSync(path.join(base,'album/photos.js'),'utf8')+';album');
+    const total=photos.length,selected=Math.max(0,photos.findIndex(([file])=>file==='shift.jpg'));
+    assert.equal(await read('frame'),'1 / '+total);
+    for(let n=0;n<selected;n++){
       await at('#photo').evaluate(img=>img.decode());
       await click('next');
     }
     await at('#photo').evaluate(img=>img.decode());
-    assert.ok(await at('#photo').evaluate(img=>img.naturalHeight>img.naturalWidth));
+    const dimensions=await at('#photo').evaluate(img=>[img.naturalWidth,img.naturalHeight]);
+    assert.deepEqual(dimensions,Array.from(photos[selected].slice(-2)));
     await shot('night-shift');await click('next');await page.keyboard.press('ArrowLeft');
-    assert.equal(await read('caption'),'The night shift');
+    assert.equal(await read('caption'),photos[selected][1]);
     if(phone){
       const session=await ctx.newCDPSession(page),r=await at('#albumFrame').boundingBox();
       for(const [type,x] of [['touchStart',.8],['touchMove',.2],['touchEnd',0]]){
         await session.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x:r.x+x*r.width,y:r.y+.5*r.height}]:[]});
       }
-      await at('#frame').getByText('5 / '+total,{exact:true}).or(at('#frame').getByText('1 / '+total,{exact:true})).waitFor();
+      await at('#frame').getByText(((selected+1)%total+1)+' / '+total,{exact:true}).waitFor();
       await at('#photo').evaluate(img=>img.decode());
       await pause(350);
     }
@@ -98,6 +100,8 @@ async function exercise(browser,name,options){
     };
     await state(true,true);await shot('day-rain');
     await click('window');await state(true,false);await shot('day-dry');
+    await jump(1);await center('lightbar');await click('lightbar');await shot('day-light-off');
+    await click('lightbar');await shot('day-light-on');
     await jump(2);await click('lamp');await pause(570);await jump(0);await state(false,false);
     await shot('night-dry');await click('window');await state(false,true);
     await jump(1);
@@ -116,7 +120,7 @@ async function exercise(browser,name,options){
     await click('cube');await click('start');await close();
     await jump(0);for(let i=0;i<3;i++)await click('cat');
     await click('link');await click('cable');await click('back');
-    await click('explore');assert.equal(await read('progress'),'12 / 16');await shot('explore');await close();
+    await click('explore');assert.equal(await read('progress'),'12 / 16');assert.equal(await at('#menu button').count(),16);await shot('explore');await close();
     console.log('QA '+name+' player');
     await click('music');await shot('player');
     assert(!requests.some(r=>r.includes('music/')));
@@ -151,7 +155,8 @@ async function exercise(browser,name,options){
     await at('#feedback').getByText(/Black played/).waitFor();
     await move('c4 g8');await at('#feedback').getByText(/Black played/).waitFor();
     await move('h6 f7');assert.match(await read('feedback'),/Solved/);await shot('advanced');
-    await click('random');await click('skip');await click('backArcade');await click('ticBtn');
+    assert.ok(await at('#skip').evaluate(b=>b.getBoundingClientRect().bottom<=b.closest('dialog').getBoundingClientRect().bottom+1));
+    await click('random');await click('skip');assert.match(await read('counts'),/2 \/ 30 solved/);await click('backArcade');await click('ticBtn');
     await at('#strength').selectOption('hard');await at('#tic button').first().click();
     await at('#tic [data-mark="O"]').waitFor();
     await at('#opponent').selectOption('local');
@@ -162,6 +167,12 @@ async function exercise(browser,name,options){
     await at('#tic button').first().press('Enter');await close();await pause(850);
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await at('#rain i').first().evaluate(e=>getComputedStyle(e).animationName),'none');
+    await click('explore');assert.equal(await read('progress'),'13 / 16');await close();
+    for(const [index,id] of [[9,'answers'],[10,'board'],[12,'focusToggle']]){
+      await click('explore');await at('#menu button').nth(index).click();
+      await at('#'+id).waitFor();await close();
+    }
+    await click('explore');assert.equal(await read('progress'),'16 / 16');await shot('all-found');await close();
     assert.deepEqual(problems,[]);
     console.log('QA PASS',name,'requests',new Set(requests).size,'foreign requests and app errors',problems.length);
   }catch(e){

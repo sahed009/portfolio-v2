@@ -75,7 +75,10 @@ function player(){
   action('playMusic',()=>{
     if(!deck.paused){deck.pause();return;}
     if(shuffled&&!queue.length&&!deck.hasAttribute('src'))queue=randomize(records.map((r,i)=>i).filter(i=>i!==track));
-    if(deck.ended&&repeatMode===0){track=0;save('track',0);queue=[1,2];}
+    if(deck.ended&&repeatMode===0){
+      track=0;save('track',0);historyStack=[];
+      queue=shuffled?randomize(records.map((r,i)=>i).filter(i=>i!==track)):[];
+    }
     playTrack();
   });
   action('nextTrack',()=>chooseTrack(1));action('previousTrack',()=>chooseTrack(-1));
@@ -86,8 +89,7 @@ function player(){
   });
   action('repeat',()=>{repeatMode=(repeatMode+1)%modes.length;save('repeat',repeatMode);syncPlayer();});
   action('rainMix',()=>{
-    if(!raining)rain();
-    else if(!muted)rain();
+    if(!raining||!muted)rain();
     if(muted)toggleSound();
     syncPlayer();
   });
