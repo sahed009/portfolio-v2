@@ -1,5 +1,5 @@
 import React from "react";
-import { FaTwitter, FaGithub, FaEnvelope, FaArrowUp } from "react-icons/fa";
+import { FaTwitter, FaGithub, FaArrowUp } from "react-icons/fa";
 import { motion } from "framer-motion";
 
 const Footer = () => {
@@ -57,17 +57,6 @@ const Footer = () => {
 						}}
 					>
 						<FaGithub size={24} />
-					</motion.a>
-					<motion.a
-						href="mailto:sahedcodes@gmail.com"
-						aria-label="Email"
-						className="text-gray-300 hover:text-red-400"
-						whileHover={{
-							scale: 1.1,
-							transition: { duration: 0.3 },
-						}}
-					>
-						<FaEnvelope size={24} />
 					</motion.a>
 				</div>
 

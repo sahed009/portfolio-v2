@@ -1,6 +1,5 @@
 import {
 	FaGithub,
-	FaEnvelope,
 	FaReact,
 	FaHtml5,
 	FaCss3Alt,
@@ -118,9 +117,6 @@ const ProfileCard = () => {
 						title="Github profile"
 					>
 						<FaGithub />
-					</a>
-					<a href="mailto:sahedcodes@gmail.com" title="Email me">
-						<FaEnvelope />
 					</a>
 				</div>
 			</div>
